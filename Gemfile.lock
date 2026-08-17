@@ -1,0 +1,17 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    ruby2d (1.0.0)
+
+PLATFORMS
+  arm64-darwin-25
+  ruby
+
+DEPENDENCIES
+  ruby2d
+
+CHECKSUMS
+  ruby2d (1.0.0) sha256=60d389a7b439df943d7274c3257c7e74c2cb08c25086032d0b0e51cdef7b188a
+
+BUNDLED WITH
+  4.0.16
