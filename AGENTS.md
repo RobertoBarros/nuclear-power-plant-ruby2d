@@ -38,4 +38,24 @@ bash -n bin/run
 bundle exec ruby -e "require 'ruby2d'; puts Gem.loaded_specs.fetch('ruby2d').version"
 ```
 
-Ainda não há suíte de testes automatizados.
+### Teste visual rápido
+
+Depois de qualquer mudança visual, execute:
+
+```bash
+bin/visual-test
+```
+
+O comando renderiza somente o primeiro frame, salva a captura em
+`/tmp/nuclear-power-plant-visual-test.png`, fecha o jogo automaticamente e imprime
+esse caminho. Abra a imagem com a ferramenta de visualização de imagens e confira:
+
+- os painéis `CONTROLE` e `POTÊNCIA` aparecem inteiros, sem recortes ou sobreposições;
+- o slider, o ponteiro e o valor do medidor começam em `50%`;
+- o botão `Sair`, textos, contornos e cores estão legíveis e alinhados.
+
+O teste deve terminar em cerca de um segundo. Ele valida apenas o estado visual
+inicial; quando a mudança afetar interação, execute também `bin/run` e exercite o
+controle alterado.
+
+Ainda não há suíte de testes automatizados de comportamento.
