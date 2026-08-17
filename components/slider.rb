@@ -2,13 +2,22 @@ require 'ruby2d'
 
 module Components
   class Slider
-    TRACK_TOP = 145
+    PANEL_WIDTH = 125
+    TRACK_TOP = 170
     TRACK_BOTTOM = 365
 
     attr_reader :value
 
-    def initialize(&on_change)
-      @value = 0.5
+    def initialize(x:, title:, title_size:, top_label:, bottom_label:, knob_color:, knob_stroke_color:, &on_change)
+      @panel_x = x
+      @track_x = x + (PANEL_WIDTH / 2.0)
+      @title = title
+      @title_size = title_size
+      @top_label = top_label
+      @bottom_label = bottom_label
+      @knob_color = knob_color
+      @knob_stroke_color = knob_stroke_color
+      @value = 0.0
       @on_change = on_change
 
       draw_panel
@@ -20,32 +29,32 @@ module Components
 
     def draw_panel
       Ruby2D::Rectangle.new(
-        x: 70, y: 75, width: 190, height: 360,
+        x: @panel_x, y: 75, width: PANEL_WIDTH, height: 360,
         color: '#172033', stroke_color: '#334155', stroke_width: 2
       )
 
-      Ruby2D::Text.new('CONTROLE', x: 110, y: 92, size: 22, color: '#e2e8f0')
-      Ruby2D::Text.new('100%', x: 105, y: TRACK_TOP - 12, size: 15, color: '#94a3b8')
-      Ruby2D::Text.new('0%', x: 115, y: TRACK_BOTTOM - 12, size: 15, color: '#94a3b8')
+      draw_centered_text(@title, y: 96, size: @title_size, color: '#e2e8f0')
+      draw_centered_text(@top_label, y: 126, size: 11, color: '#94a3b8')
+      draw_centered_text(@bottom_label, y: 397, size: 11, color: '#94a3b8')
     end
 
     def draw_track
       Ruby2D::Line.new(
-        x1: 165, y1: TRACK_TOP, x2: 165, y2: TRACK_BOTTOM,
+        x1: @track_x, y1: TRACK_TOP, x2: @track_x, y2: TRACK_BOTTOM,
         stroke_width: 10, color: '#0f172a'
       )
-      Ruby2D::Circle.new(x: 165, y: TRACK_TOP, radius: 5, color: '#0f172a')
-      Ruby2D::Circle.new(x: 165, y: TRACK_BOTTOM, radius: 5, color: '#0f172a')
+      Ruby2D::Circle.new(x: @track_x, y: TRACK_TOP, radius: 5, color: '#0f172a')
+      Ruby2D::Circle.new(x: @track_x, y: TRACK_BOTTOM, radius: 5, color: '#0f172a')
     end
 
     def draw_knob
       @knob = Ruby2D::Circle.new(
-        x: 165,
+        x: @track_x,
         y: knob_y,
         z: 2,
         radius: 19,
-        color: '#f59e0b',
-        stroke_color: '#fef3c7',
+        color: @knob_color,
+        stroke_color: @knob_stroke_color,
         stroke_width: 3
       )
       @knob.on(drag: :left) { |event| move_to(event.y) }
@@ -59,6 +68,11 @@ module Components
 
     def knob_y
       TRACK_BOTTOM - (@value * (TRACK_BOTTOM - TRACK_TOP))
+    end
+
+    def draw_centered_text(content, y:, size:, color:)
+      text = Ruby2D::Text.new(content, y: y, size: size, color: color)
+      text.x = @track_x - (text.width / 2.0)
     end
   end
 end

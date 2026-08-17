@@ -7,22 +7,24 @@ module Components
     RADIUS = 120
     MIN_ANGLE = 150
     MAX_ANGLE = 390
+    MAX_TEMPERATURE = 1_000.0
 
     def initialize
       draw_panel
       draw_dial
       draw_ticks
       draw_pointer
-      self.value = 0.5
+      self.temperature = 20.0
     end
 
-    def value=(value)
-      value = value.clamp(0.0, 1.0)
+    def temperature=(temperature)
+      temperature = temperature.clamp(0.0, MAX_TEMPERATURE)
+      value = temperature / MAX_TEMPERATURE
       angle = degrees_to_radians(MIN_ANGLE + (MAX_ANGLE - MIN_ANGLE) * value)
 
       @pointer.x2 = CENTER_X + Math.cos(angle) * 82
       @pointer.y2 = CENTER_Y + Math.sin(angle) * 82
-      @value_text.content = "#{(value * 100).round}%"
+      @value_text.content = "#{temperature.round} °C"
       @value_text.x = CENTER_X - (@value_text.width / 2.0)
     end
 
@@ -33,7 +35,7 @@ module Components
         x: 285, y: 75, width: 270, height: 360,
         color: '#172033', stroke_color: '#334155', stroke_width: 2
       )
-      Ruby2D::Text.new('POTÊNCIA', x: 365, y: 92, size: 22, color: '#e2e8f0')
+      Ruby2D::Text.new('TEMPERATURA', x: 346, y: 92, size: 22, color: '#e2e8f0')
     end
 
     def draw_dial
@@ -59,8 +61,8 @@ module Components
       end
 
       Ruby2D::Text.new('0', x: 324, y: 335, size: 16, color: '#94a3b8')
-      Ruby2D::Text.new('50', x: 409, y: 170, size: 16, color: '#94a3b8')
-      Ruby2D::Text.new('100', x: 493, y: 335, size: 16, color: '#94a3b8')
+      Ruby2D::Text.new('500', x: 403, y: 170, size: 16, color: '#94a3b8')
+      Ruby2D::Text.new('1000', x: 487, y: 335, size: 16, color: '#94a3b8')
     end
 
     def draw_pointer
