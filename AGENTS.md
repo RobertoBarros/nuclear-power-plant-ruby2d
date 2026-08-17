@@ -50,8 +50,8 @@ O comando renderiza somente o primeiro frame, salva a captura em
 `/tmp/nuclear-power-plant-visual-test.png`, fecha o jogo automaticamente e imprime
 esse caminho. Abra a imagem com a ferramenta de visualização de imagens e confira:
 
-- os painéis `BARRAS DE CONTROLE`, `RESFRIAMENTO` e `TEMPERATURA` aparecem inteiros, sem recortes ou sobreposições;
-- os sliders começam embaixo, com as barras inseridas e o resfriamento desligado, e o medidor marca `20 °C`;
+- os painéis `BARRAS DE CONTROLE`, `RESFRIAMENTO`, `TEMPERATURA`, `PRESSÃO` e `POTÊNCIA` aparecem inteiros, sem recortes ou sobreposições;
+- os sliders começam embaixo, com as barras inseridas e o resfriamento desligado, os medidores marcam `20 °C`, `1 bar` e `0 MW`, e o display marca `0.000 MWh`;
 - o botão `Sair`, textos, contornos e cores estão legíveis e alinhados.
 
 O teste deve terminar em cerca de um segundo. Ele valida apenas o estado visual

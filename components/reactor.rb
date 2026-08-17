@@ -7,16 +7,28 @@ module Components
     COOLING_ACCELERATION = 8.0
     MAX_PASSIVE_COOLING_RATE = 18.0
     MAX_ACTIVE_COOLING_RATE = 90.0
+    MIN_PRESSURE = 1.0
+    MAX_PRESSURE = 200.0
+    MAX_PRESSURE_RISE_RATE = 10.0
+    GENERATOR_PRESSURE_CONSUMPTION_RATE = 4.0
+    POWER_PER_PRESSURE_FLOW = 25.0
+    SECONDS_PER_HOUR = 3_600.0
 
-    attr_reader :temperature
+    attr_reader :energy_produced, :power_output, :pressure, :temperature
 
-    def initialize(gauge)
-      @gauge = gauge
+    def initialize(temperature_gauge:, pressure_gauge:, power_gauge:, energy_display:)
+      @temperature_gauge = temperature_gauge
+      @pressure_gauge = pressure_gauge
+      @power_gauge = power_gauge
+      @energy_display = energy_display
       @control_rods_withdrawn = 0.0
       @cooling_power = 0.0
       @temperature = AMBIENT_TEMPERATURE
       @temperature_rate = 0.0
-      update_gauge
+      @pressure = MIN_PRESSURE
+      @power_output = 0.0
+      @energy_produced = 0.0
+      update_displays
     end
 
     def control_rods_withdrawn=(withdrawal)
@@ -30,7 +42,9 @@ module Components
     def update(delta_time)
       adjust_temperature_rate(delta_time)
       apply_temperature_change(delta_time)
-      update_gauge
+      update_pressure(delta_time)
+      run_generator(delta_time)
+      update_displays
     end
 
     private
@@ -62,8 +76,27 @@ module Components
       @temperature_rate = 0.0 if at_lower_limit || at_upper_limit
     end
 
-    def update_gauge
-      @gauge.temperature = @temperature
+    def update_pressure(delta_time)
+      temperature_ratio = @temperature / MAX_TEMPERATURE
+      @pressure += MAX_PRESSURE_RISE_RATE * temperature_ratio * delta_time
+      @pressure = [@pressure, MAX_PRESSURE].min
+    end
+
+    def run_generator(delta_time)
+      return @power_output = 0.0 if delta_time.zero?
+
+      available_pressure = @pressure - MIN_PRESSURE
+      pressure_consumed = [GENERATOR_PRESSURE_CONSUMPTION_RATE * delta_time, available_pressure].min
+      @pressure -= pressure_consumed
+      @power_output = pressure_consumed / delta_time * POWER_PER_PRESSURE_FLOW
+      @energy_produced += @power_output * delta_time / SECONDS_PER_HOUR
+    end
+
+    def update_displays
+      @temperature_gauge.temperature = @temperature
+      @pressure_gauge.pressure = @pressure
+      @power_gauge.power = @power_output
+      @energy_display.energy = @energy_produced
     end
   end
 end

@@ -4,7 +4,7 @@ module Components
   class ExitButton < Ruby2D::Button
     def initialize
       super(
-        x: 552,
+        x: 1057,
         y: 12,
         width: 76,
         height: 36,

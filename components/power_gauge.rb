@@ -1,0 +1,87 @@
+require 'ruby2d'
+
+module Components
+  class PowerGauge
+    CENTER_X = 990
+    CENTER_Y = 275
+    RADIUS = 120
+    MIN_ANGLE = 150
+    MAX_ANGLE = 390
+    MAX_POWER = 100.0
+
+    def initialize
+      draw_panel
+      draw_dial
+      draw_ticks
+      draw_pointer
+      self.power = 0.0
+    end
+
+    def power=(power)
+      power = power.clamp(0.0, MAX_POWER)
+      value = power / MAX_POWER
+      angle = degrees_to_radians(MIN_ANGLE + (MAX_ANGLE - MIN_ANGLE) * value)
+
+      @pointer.x2 = CENTER_X + Math.cos(angle) * 82
+      @pointer.y2 = CENTER_Y + Math.sin(angle) * 82
+      @value_text.content = "#{power.round} MW"
+      @value_text.x = CENTER_X - (@value_text.width / 2.0)
+    end
+
+    private
+
+    def draw_panel
+      Ruby2D::Rectangle.new(
+        x: 855, y: 75, width: 270, height: 360,
+        color: '#172033', stroke_color: '#334155', stroke_width: 2
+      )
+      Ruby2D::Text.new('POTÊNCIA', x: 937, y: 92, size: 22, color: '#e2e8f0')
+    end
+
+    def draw_dial
+      Ruby2D::Circle.new(
+        x: CENTER_X, y: CENTER_Y, radius: RADIUS,
+        color: '#0f172a', stroke_color: '#475569', stroke_width: 3
+      )
+    end
+
+    def draw_ticks
+      11.times do |index|
+        angle = degrees_to_radians(MIN_ANGLE + index * 24)
+        inner_radius = index.even? ? 94 : 100
+
+        Ruby2D::Line.new(
+          x1: CENTER_X + Math.cos(angle) * inner_radius,
+          y1: CENTER_Y + Math.sin(angle) * inner_radius,
+          x2: CENTER_X + Math.cos(angle) * 108,
+          y2: CENTER_Y + Math.sin(angle) * 108,
+          stroke_width: index.even? ? 3 : 2,
+          color: index < 7 ? '#a78bfa' : '#fbbf24'
+        )
+      end
+
+      Ruby2D::Text.new('0', x: 894, y: 335, size: 16, color: '#94a3b8')
+      Ruby2D::Text.new('50', x: 979, y: 170, size: 16, color: '#94a3b8')
+      Ruby2D::Text.new('100', x: 1063, y: 335, size: 16, color: '#94a3b8')
+    end
+
+    def draw_pointer
+      @pointer = Ruby2D::Line.new(
+        x1: CENTER_X, y1: CENTER_Y,
+        x2: CENTER_X, y2: CENTER_Y,
+        z: 2, stroke_width: 5, color: '#f8fafc'
+      )
+      Ruby2D::Circle.new(
+        x: CENTER_X, y: CENTER_Y, z: 3, radius: 10,
+        color: '#a78bfa', stroke_color: '#ede9fe', stroke_width: 2
+      )
+      @value_text = Ruby2D::Text.new(
+        '', x: CENTER_X - 22, y: 365, size: 22, color: '#e2e8f0'
+      )
+    end
+
+    def degrees_to_radians(degrees)
+      degrees * Math::PI / 180
+    end
+  end
+end
