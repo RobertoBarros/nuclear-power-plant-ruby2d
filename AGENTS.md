@@ -11,6 +11,10 @@ bin/run
 
 Use sempre o bundle do projeto. Mantenha caminhos de assets relativos à raiz.
 
+## Componentes
+
+Trate cada elemento visual ou interativo do game como um componente. Coloque cada componente em seu próprio arquivo dentro de `components/` e mantenha `main.rb` restrito à configuração da janela e à composição desses componentes.
+
 ## Validação
 
 Execute antes de concluir mudanças:
@@ -23,14 +27,3 @@ bundle exec ruby -e "require 'ruby2d'; puts Gem.loaded_specs.fetch('ruby2d').ver
 ```
 
 Se as dependências mudarem, execute `bundle install` e inclua o `Gemfile.lock` atualizado. Ainda não há suíte de testes automatizados.
-
-## Teste visual
-
-Mudanças em renderização, janela, input, áudio ou fluxo exigem executar `bin/run` e verificar:
-
-- ausência de erros no terminal;
-- janela de `640x480`, título `Hello World`, fundo azul-marinho e texto branco `Hello World!` no estado atual;
-- interações e estados afetados pela mudança;
-- encerramento normal do processo ao fechar a janela.
-
-Quando a fidelidade visual importar, prefira uma captura gerada pelo próprio Ruby2D; capturas de janela do macOS podem não registrar corretamente o framebuffer SDL. Se não houver interface gráfica, informe que o teste visual não foi realizado.
