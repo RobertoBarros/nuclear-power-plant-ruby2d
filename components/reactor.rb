@@ -9,11 +9,8 @@ module Components
     MAX_ACTIVE_COOLING_RATE = 90.0
     MIN_PRESSURE = 1.0
     MAX_PRESSURE = 200.0
-    MAX_PRESSURE_RISE_RATE = 10.0
-    GENERATOR_PRESSURE_CONSUMPTION_RATE = 4.0
-    POWER_PER_PRESSURE_FLOW = 25.0
-    SECONDS_PER_HOUR = 3_600.0
-
+    PRESSURE_RESPONSE_RATE = 0.02
+    MAX_POWER = 100.0
     attr_reader :energy_produced, :power_output, :pressure, :temperature
 
     def initialize(temperature_gauge:, pressure_gauge:, power_gauge:, energy_display:)
@@ -25,8 +22,9 @@ module Components
       @cooling_power = 0.0
       @temperature = AMBIENT_TEMPERATURE
       @temperature_rate = 0.0
-      @pressure = MIN_PRESSURE
+      @pressure = 100.0
       @power_output = 0.0
+      @demand = 0.0
       @energy_produced = 0.0
       update_displays
     end
@@ -39,11 +37,16 @@ module Components
       @cooling_power = power.clamp(0.0, 1.0)
     end
 
-    def update(delta_time)
+    def demand=(megawatts)
+      @demand = megawatts.clamp(0.0, MAX_POWER)
+    end
+
+    def update(delta_time, simulated_hours:)
       adjust_temperature_rate(delta_time)
       apply_temperature_change(delta_time)
+      update_power_output
       update_pressure(delta_time)
-      run_generator(delta_time)
+      accumulate_energy(simulated_hours)
       update_displays
     end
 
@@ -77,19 +80,19 @@ module Components
     end
 
     def update_pressure(delta_time)
-      temperature_ratio = @temperature / MAX_TEMPERATURE
-      @pressure += MAX_PRESSURE_RISE_RATE * temperature_ratio * delta_time
-      @pressure = [@pressure, MAX_PRESSURE].min
+      power_difference = @power_output - @demand
+      @pressure += power_difference * PRESSURE_RESPONSE_RATE * delta_time
+      @pressure = @pressure.clamp(MIN_PRESSURE, MAX_PRESSURE)
     end
 
-    def run_generator(delta_time)
-      return @power_output = 0.0 if delta_time.zero?
+    def update_power_output
+      operating_temperature = @temperature - AMBIENT_TEMPERATURE
+      temperature_range = MAX_TEMPERATURE - AMBIENT_TEMPERATURE
+      @power_output = MAX_POWER * operating_temperature / temperature_range
+    end
 
-      available_pressure = @pressure - MIN_PRESSURE
-      pressure_consumed = [GENERATOR_PRESSURE_CONSUMPTION_RATE * delta_time, available_pressure].min
-      @pressure -= pressure_consumed
-      @power_output = pressure_consumed / delta_time * POWER_PER_PRESSURE_FLOW
-      @energy_produced += @power_output * delta_time / SECONDS_PER_HOUR
+    def accumulate_energy(simulated_hours)
+      @energy_produced += @power_output * simulated_hours
     end
 
     def update_displays
