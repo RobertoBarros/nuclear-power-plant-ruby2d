@@ -51,7 +51,7 @@ O comando renderiza somente o primeiro frame, salva a captura em
 esse caminho. Abra a imagem com a ferramenta de visualização de imagens e confira:
 
 - os painéis `BARRAS DE CONTROLE`, `RESFRIAMENTO`, `TEMPERATURA`, `PRESSÃO`, `POTÊNCIA`, `CONSUMO AO LONGO DO DIA` e `HISTÓRICO DE SALDO DIÁRIO` aparecem inteiros, sem recortes ou sobreposições;
-- os sliders começam embaixo, com as barras inseridas e o resfriamento desligado, os medidores marcam `20 °C`, `100 bar` e `0 MW`, o display marca `0.000 MWh` e as barras de energia começam zeradas;
+- os sliders começam embaixo, com as barras inseridas e o resfriamento desligado, os medidores marcam `20 °C`, `0 bar` e `0 MW`, o display marca `0.000 MWh` e as barras de energia começam zeradas;
 - o botão `Sair`, textos, contornos e cores estão legíveis e alinhados.
 
 O teste deve terminar em cerca de um segundo. Ele valida apenas o estado visual

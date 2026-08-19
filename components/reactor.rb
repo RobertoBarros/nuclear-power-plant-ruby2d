@@ -2,14 +2,14 @@ module Components
   class Reactor
     AMBIENT_TEMPERATURE = 20.0
     MAX_TEMPERATURE = 1_000.0
-    HEATING_ACCELERATION = 3.0
+    HEATING_ACCELERATION = 1.5
     MAX_HEATING_RATE = 75.0
-    COOLING_ACCELERATION = 8.0
+    COOLING_ACCELERATION = 4.0
     MAX_PASSIVE_COOLING_RATE = 18.0
     MAX_ACTIVE_COOLING_RATE = 90.0
-    MIN_PRESSURE = 1.0
+    MIN_PRESSURE = 0.0
     MAX_PRESSURE = 200.0
-    PRESSURE_RESPONSE_RATE = 0.02
+    PRESSURE_RESPONSE_RATE = 1.0
     MAX_POWER = 100.0
     attr_reader :energy_produced, :power_output, :pressure, :temperature
 
@@ -22,9 +22,8 @@ module Components
       @cooling_power = 0.0
       @temperature = AMBIENT_TEMPERATURE
       @temperature_rate = 0.0
-      @pressure = 100.0
+      @pressure = MIN_PRESSURE
       @power_output = 0.0
-      @demand = 0.0
       @energy_produced = 0.0
       update_displays
     end
@@ -35,10 +34,6 @@ module Components
 
     def cooling_power=(power)
       @cooling_power = power.clamp(0.0, 1.0)
-    end
-
-    def demand=(megawatts)
-      @demand = megawatts.clamp(0.0, MAX_POWER)
     end
 
     def update(delta_time, simulated_hours:)
@@ -80,8 +75,10 @@ module Components
     end
 
     def update_pressure(delta_time)
-      power_difference = @power_output - @demand
-      @pressure += power_difference * PRESSURE_RESPONSE_RATE * delta_time
+      temperature_ratio = (@temperature - AMBIENT_TEMPERATURE) / (MAX_TEMPERATURE - AMBIENT_TEMPERATURE)
+      target_pressure = MAX_PRESSURE * (temperature_ratio - @cooling_power).clamp(0.0, 1.0)
+      response = [PRESSURE_RESPONSE_RATE * delta_time, 1.0].min
+      @pressure += (target_pressure - @pressure) * response
       @pressure = @pressure.clamp(MIN_PRESSURE, MAX_PRESSURE)
     end
 

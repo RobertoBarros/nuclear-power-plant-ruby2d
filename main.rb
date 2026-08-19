@@ -47,7 +47,6 @@ update do |dt|
   end
 
   simulated_hours = dt * Components::DemandChart::HOURS_PER_DAY / Components::DemandChart::DAY_DURATION
-  reactor.demand = demand_chart.current_demand
   reactor.update(dt, simulated_hours: simulated_hours)
   energy_balance_display.update(
     demand: demand_chart.current_demand,
