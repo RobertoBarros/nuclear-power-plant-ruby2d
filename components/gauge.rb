@@ -1,4 +1,5 @@
 require 'ruby2d'
+require_relative 'inertial_value'
 
 module Components
   class Gauge
@@ -14,11 +15,21 @@ module Components
       draw_dial
       draw_ticks
       draw_pointer
-      self.temperature = 20.0
+      @motion = InertialValue.new(20.0, min: 0.0, max: MAX_TEMPERATURE)
+      render_temperature(@motion.value)
     end
 
     def temperature=(temperature)
-      temperature = temperature.clamp(0.0, MAX_TEMPERATURE)
+      @motion.target = temperature
+    end
+
+    def update(delta_time)
+      render_temperature(@motion.update(delta_time))
+    end
+
+    private
+
+    def render_temperature(temperature)
       value = temperature / MAX_TEMPERATURE
       angle = degrees_to_radians(MIN_ANGLE + (MAX_ANGLE - MIN_ANGLE) * value)
 
@@ -27,8 +38,6 @@ module Components
       @value_text.content = "#{temperature.round} °C"
       @value_text.x = CENTER_X - (@value_text.width / 2.0)
     end
-
-    private
 
     def draw_panel
       Ruby2D::Rectangle.new(

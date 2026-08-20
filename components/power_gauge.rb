@@ -1,4 +1,5 @@
 require 'ruby2d'
+require_relative 'inertial_value'
 
 module Components
   class PowerGauge
@@ -14,11 +15,21 @@ module Components
       draw_dial
       draw_ticks
       draw_pointer
-      self.power = 0.0
+      @motion = InertialValue.new(0.0, min: 0.0, max: MAX_POWER)
+      render_power(@motion.value)
     end
 
     def power=(power)
-      power = power.clamp(0.0, MAX_POWER)
+      @motion.target = power
+    end
+
+    def update(delta_time)
+      render_power(@motion.update(delta_time))
+    end
+
+    private
+
+    def render_power(power)
       value = power / MAX_POWER
       angle = degrees_to_radians(MIN_ANGLE + (MAX_ANGLE - MIN_ANGLE) * value)
 
@@ -27,8 +38,6 @@ module Components
       @value_text.content = "#{power.round} MW"
       @value_text.x = CENTER_X - (@value_text.width / 2.0)
     end
-
-    private
 
     def draw_panel
       Ruby2D::Rectangle.new(

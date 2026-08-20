@@ -1,4 +1,5 @@
 require 'ruby2d'
+require_relative 'inertial_value'
 
 module Components
   class PressureGauge
@@ -14,11 +15,23 @@ module Components
       draw_dial
       draw_ticks
       draw_pointer
-      self.pressure = 1.0
+      @motion = InertialValue.new(
+        0.0, min: 0.0, max: MAX_PRESSURE, response: 60.0, damping: 16.0
+      )
+      render_pressure(@motion.value)
     end
 
     def pressure=(pressure)
-      pressure = pressure.clamp(0.0, MAX_PRESSURE)
+      @motion.target = pressure
+    end
+
+    def update(delta_time)
+      render_pressure(@motion.update(delta_time))
+    end
+
+    private
+
+    def render_pressure(pressure)
       value = pressure / MAX_PRESSURE
       angle = degrees_to_radians(MIN_ANGLE + (MAX_ANGLE - MIN_ANGLE) * value)
 
@@ -27,8 +40,6 @@ module Components
       @value_text.content = "#{pressure.round} bar"
       @value_text.x = CENTER_X - (@value_text.width / 2.0)
     end
-
-    private
 
     def draw_panel
       Ruby2D::Rectangle.new(

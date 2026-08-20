@@ -2,7 +2,7 @@ require 'ruby2d'
 
 module Components
   class DemandChart
-    DAY_DURATION = 300.0
+    DAY_DURATION = 180.0
     HOURS_PER_DAY = 24.0
     MIN_DEMAND = 20.0
     MAX_DEMAND = 90.0
