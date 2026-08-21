@@ -121,7 +121,9 @@ target_power = pressure_capacity * remaining_capacity
   com resposta `10`, amortecimento `6` e uma resposta à pressão entre `0.2` e
   `1.0`. Mudanças de pressão ou demanda não movem o ponteiro instantaneamente.
 - `EnergyBalanceDisplay` usa essa potência como produção e compara sua energia
-  acumulada com a energia exigida pela demanda ao longo do dia.
+  acumulada com a energia exigida pela demanda ao longo do dia. As duas barras
+  usam como escala a energia total prevista pela curva do dia, fazendo a barra
+  `NECESSÁRIO` chegar a `100%` ao final das `24` horas simuladas.
 
 ### Alívio de pressão e recuperação
 

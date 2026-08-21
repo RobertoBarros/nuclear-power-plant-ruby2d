@@ -2,7 +2,6 @@ require 'ruby2d'
 
 module Components
   class EnergyBalanceDisplay
-    MAX_DAILY_ENERGY = 2_400.0
     PANEL_X = 570
     PANEL_Y = 15
     PANEL_WIDTH = 470
@@ -11,7 +10,8 @@ module Components
     TRACK_WIDTH = 245
     TRACK_HEIGHT = 9
 
-    def initialize
+    def initialize(daily_required_energy:)
+      @daily_required_energy = daily_required_energy
       @required_energy = 0.0
       @produced_energy = 0.0
       draw_panel
@@ -19,13 +19,14 @@ module Components
       update_display
     end
 
-    def update(demand:, production:, elapsed_hours:)
-      @required_energy += demand * elapsed_hours
+    def update(required_energy:, production:, elapsed_hours:)
+      @required_energy = required_energy
       @produced_energy += production * elapsed_hours
       update_display
     end
 
-    def reset
+    def reset(daily_required_energy:)
+      @daily_required_energy = daily_required_energy
       @required_energy = 0.0
       @produced_energy = 0.0
       update_display
@@ -60,7 +61,7 @@ module Components
     end
 
     def bar_width(energy)
-      TRACK_WIDTH * (energy / MAX_DAILY_ENERGY).clamp(0.0, 1.0)
+      TRACK_WIDTH * (energy / @daily_required_energy).clamp(0.0, 1.0)
     end
 
     def update_value_text(text, energy)

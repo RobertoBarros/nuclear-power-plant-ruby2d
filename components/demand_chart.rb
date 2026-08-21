@@ -20,12 +20,13 @@ module Components
       63, 61, 57, 55, 62, 76, 85, 82, 70, 55, 43, 35
     ].freeze
 
-    attr_reader :current_demand
+    attr_reader :current_demand, :daily_required_energy, :required_energy
 
     def initialize
       @elapsed_time = 0.0
       @curve = nil
       @samples = generate_samples
+      calculate_required_energy
       draw_panel
       draw_grid
       draw_curve
@@ -40,6 +41,7 @@ module Components
       while @elapsed_time >= DAY_DURATION
         @elapsed_time -= DAY_DURATION
         @samples = generate_samples(previous_demand: @samples.last)
+        calculate_required_energy
         draw_curve
         day_started = true
       end
@@ -63,6 +65,14 @@ module Components
           interpolate(hourly_demands[hour], hourly_demands[hour + 1], smooth_progress)
         end
       end + [hourly_demands.last]
+    end
+
+    def calculate_required_energy
+      segment_duration = HOURS_PER_DAY / (@samples.length - 1).to_f
+      @cumulative_required_energy = @samples.each_cons(2).each_with_object([0.0]) do |(start_demand, end_demand), totals|
+        totals << totals.last + (start_demand + end_demand) * segment_duration / 2.0
+      end
+      @daily_required_energy = @cumulative_required_energy.last
     end
 
     def draw_panel
@@ -123,6 +133,10 @@ module Components
       @current_demand = interpolate(
         @samples[sample_index], @samples[next_index], sample_position - sample_index
       )
+      sample_progress = sample_position - sample_index
+      segment_duration = HOURS_PER_DAY / (@samples.length - 1).to_f
+      partial_energy = (@samples[sample_index] + @current_demand) * segment_duration * sample_progress / 2.0
+      @required_energy = @cumulative_required_energy[sample_index] + partial_energy
 
       x = PLOT_LEFT + (PLOT_RIGHT - PLOT_LEFT) * day_progress
       @playhead.x1 = x

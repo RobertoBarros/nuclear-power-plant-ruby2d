@@ -19,7 +19,9 @@ temperature_gauge = Components::Gauge.new
 pressure_gauge = Components::PressureGauge.new
 power_gauge = Components::PowerGauge.new
 demand_chart = Components::DemandChart.new
-energy_balance_display = Components::EnergyBalanceDisplay.new
+energy_balance_display = Components::EnergyBalanceDisplay.new(
+  daily_required_energy: demand_chart.daily_required_energy
+)
 reactor = Components::Reactor.new(
   temperature_gauge: temperature_gauge,
   pressure_gauge: pressure_gauge,
@@ -46,7 +48,7 @@ visual_test_capture = Components::VisualTestCapture.new(ENV['VISUAL_TEST_OUTPUT'
 
 update do |dt|
   if demand_chart.update(dt)
-    energy_balance_display.reset
+    energy_balance_display.reset(daily_required_energy: demand_chart.daily_required_energy)
     day_display.next_day
   end
 
@@ -61,7 +63,7 @@ update do |dt|
   cooling_slider.applied_value = reactor.cooling_power
   radiation_gauge.radiation = reactor.radiation
   energy_balance_display.update(
-    demand: demand_chart.current_demand,
+    required_energy: demand_chart.required_energy,
     production: reactor.power_output,
     elapsed_hours: simulated_hours
   )
