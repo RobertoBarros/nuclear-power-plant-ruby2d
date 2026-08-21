@@ -66,14 +66,14 @@ Considere:
 
 ```text
 temperature_ratio = (temperature - 20) / 980
-thermal_pressure   = 240 * temperature_ratio^1.35
+thermal_pressure   = 300 * temperature_ratio^1.35
 cooling_pressure   = 80 * cooling_power^1.5
-target_pressure    = clamp(thermal_pressure - cooling_pressure, 0, 240)
+target_pressure    = clamp(thermal_pressure - cooling_pressure, 0, 300)
 ```
 
 - A pressão física continua limitada a `0..200 bar`. A força térmica pode chegar
-  a `240` para que `1000 °C` consiga compensar perdas e levar o mostrador a
-  `200 bar`.
+  a `300` para ampliar a influência das temperaturas elevadas, compensar perdas
+  e levar o mostrador a `200 bar`.
 - Temperatura e pressão não têm relação linear: dobrar a temperatura normalizada
   não dobra a pressão térmica. O resfriamento também usa uma curva não linear e
   tem influência direta moderada na pressão, além de reduzir a temperatura.
