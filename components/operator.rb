@@ -7,7 +7,6 @@ module Components
     PANEL_WIDTH = 390
     PANEL_HEIGHT = 45
     MAX_RADIATION_EFFECT = 100.0
-    MAX_RESPONSE_MULTIPLIER = 10.0
     DIALOGUE_DURATION = 4.0
     EPSILON = 0.0001
     DIALOGUES = [
@@ -18,8 +17,9 @@ module Components
 
     attr_reader :response_multiplier
 
-    def initialize(reactor:)
+    def initialize(reactor:, config:)
       @reactor = reactor
+      @config = config
       @targets = {
         rods: reactor.control_rods_withdrawn,
         cooling: reactor.cooling_power
@@ -49,7 +49,8 @@ module Components
     def update(delta_time)
       @radiation = @reactor.radiation
       radiation_ratio = (@radiation / MAX_RADIATION_EFFECT).clamp(0.0, 1.0)
-      @response_multiplier = 1.0 + (MAX_RESPONSE_MULTIPLIER - 1.0) * radiation_ratio
+      maximum_multiplier = @config[:max_operator_response_multiplier]
+      @response_multiplier = 1.0 + (maximum_multiplier - 1.0) * radiation_ratio
       queue_dialogues
       update_dialogue(delta_time)
       @active_control ||= @queue.shift

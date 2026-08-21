@@ -2,41 +2,29 @@ module Components
   class Reactor
     AMBIENT_TEMPERATURE = 20.0
     MAX_TEMPERATURE = 1_000.0
-    HEATING_ACCELERATION = 1.5
-    MAX_HEATING_RATE = 75.0
-    COOLING_ACCELERATION = 4.0
     MAX_PASSIVE_COOLING_RATE = 18.0
-    MAX_ACTIVE_COOLING_RATE = 90.0
     MIN_PRESSURE = 0.0
     MAX_PRESSURE = 200.0
-    MAX_THERMAL_PRESSURE = 300.0
-    PRESSURE_RESPONSE_RATE = 3.0
-    PRESSURE_DAMPING = 3.5
     PRESSURE_TEMPERATURE_EXPONENT = 1.35
     PRESSURE_COOLING_EXPONENT = 1.5
     MAX_COOLING_PRESSURE_REDUCTION = 80.0
     PRESSURE_DEMAND_EXPONENT = 1.4
-    MAX_GENERATOR_PRESSURE_CONSUMPTION = 30.0
     POWER_PRESSURE_CONSUMPTION_EXPONENT = 1.25
     MAX_POWER_PRESSURE_CONSUMPTION = 15.0
-    EMERGENCY_PRESSURE_RELEASE_RATE = 120.0
-    RADIATION_PER_RELEASED_BAR = 0.5
     PRESSURE_RELEASE_RECOVERY_RATE = 0.15
     PRESSURE_AVAILABILITY_EXPONENT = 0.5
     MAX_POWER = 100.0
-    POWER_RESPONSE_RATE = 10.0
-    POWER_DAMPING = 6.0
     POWER_DEMAND_EXPONENT = 1.15
     POWER_PRESSURE_EXPONENT = 0.65
-    PRESSURE_POWER_GAIN = 1.3
     MIN_POWER_PRESSURE_RESPONSE = 0.2
     attr_reader :control_rods_withdrawn, :cooling_power, :power_output,
                 :pressure, :radiation, :temperature
 
-    def initialize(temperature_gauge:, pressure_gauge:, power_gauge:)
+    def initialize(temperature_gauge:, pressure_gauge:, power_gauge:, config:)
       @temperature_gauge = temperature_gauge
       @pressure_gauge = pressure_gauge
       @power_gauge = power_gauge
+      @config = config
       @control_rods_withdrawn = 0.0
       @cooling_power = 0.0
       @emergency_pressure_release = false
@@ -79,15 +67,15 @@ module Components
       target_rate = target_temperature_rate
 
       if @temperature_rate < target_rate
-        @temperature_rate = [@temperature_rate + HEATING_ACCELERATION * delta_time, target_rate].min
+        @temperature_rate = [@temperature_rate + @config[:heating_acceleration] * delta_time, target_rate].min
       else
-        @temperature_rate = [@temperature_rate - COOLING_ACCELERATION * delta_time, target_rate].max
+        @temperature_rate = [@temperature_rate - @config[:cooling_acceleration] * delta_time, target_rate].max
       end
     end
 
     def target_temperature_rate
-      heating_rate = MAX_HEATING_RATE * @control_rods_withdrawn
-      active_cooling_rate = MAX_ACTIVE_COOLING_RATE * @cooling_power
+      heating_rate = @config[:max_heating_rate] * @control_rods_withdrawn
+      active_cooling_rate = @config[:max_active_cooling_rate] * @cooling_power
       passive_cooling_rate = @control_rods_withdrawn.positive? ? 0.0 : MAX_PASSIVE_COOLING_RATE
 
       heating_rate - active_cooling_rate - passive_cooling_rate
@@ -104,20 +92,20 @@ module Components
 
     def update_pressure(delta_time, demand)
       temperature_ratio = (@temperature - AMBIENT_TEMPERATURE) / (MAX_TEMPERATURE - AMBIENT_TEMPERATURE)
-      thermal_pressure = MAX_THERMAL_PRESSURE * temperature_ratio**PRESSURE_TEMPERATURE_EXPONENT
+      thermal_pressure = @config[:max_thermal_pressure] * temperature_ratio**PRESSURE_TEMPERATURE_EXPONENT
       cooling_pressure = MAX_COOLING_PRESSURE_REDUCTION * @cooling_power**PRESSURE_COOLING_EXPONENT
-      target_pressure = (thermal_pressure - cooling_pressure).clamp(MIN_PRESSURE, MAX_THERMAL_PRESSURE)
+      target_pressure = (thermal_pressure - cooling_pressure).clamp(MIN_PRESSURE, @config[:max_thermal_pressure])
       demand_ratio = demand.clamp(0.0, MAX_POWER) / MAX_POWER
       power_ratio = @power_output / MAX_POWER
       pressure_ratio = @pressure / MAX_PRESSURE
-      pressure_consumption = MAX_GENERATOR_PRESSURE_CONSUMPTION * demand_ratio**PRESSURE_DEMAND_EXPONENT
+      pressure_consumption = @config[:max_generator_pressure_consumption] * demand_ratio**PRESSURE_DEMAND_EXPONENT
       pressure_consumption += MAX_POWER_PRESSURE_CONSUMPTION * power_ratio**POWER_PRESSURE_CONSUMPTION_EXPONENT
       pressure_consumption *= pressure_ratio**PRESSURE_AVAILABILITY_EXPONENT
       @pressure_recovery = [@pressure_recovery + PRESSURE_RELEASE_RECOVERY_RATE * delta_time, 1.0].min
-      pressure_generation = (target_pressure - @pressure) * PRESSURE_RESPONSE_RATE
+      pressure_generation = (target_pressure - @pressure) * @config[:pressure_response_rate]
       pressure_generation *= @pressure_recovery if pressure_generation.positive?
       pressure_acceleration = pressure_generation
-      pressure_acceleration -= @pressure_rate * PRESSURE_DAMPING + pressure_consumption
+      pressure_acceleration -= @pressure_rate * @config[:pressure_damping] + pressure_consumption
       @pressure_rate += pressure_acceleration * delta_time
       @pressure += @pressure_rate * delta_time
       @pressure = @pressure.clamp(MIN_PRESSURE, MAX_PRESSURE)
@@ -129,23 +117,23 @@ module Components
     end
 
     def release_pressure(delta_time)
-      released_pressure = [EMERGENCY_PRESSURE_RELEASE_RATE * delta_time, @pressure].min
+      released_pressure = [@config[:emergency_pressure_release_rate] * delta_time, @pressure].min
       @pressure -= released_pressure
-      @radiation += released_pressure * RADIATION_PER_RELEASED_BAR
+      @radiation += released_pressure * @config[:radiation_per_released_bar]
     end
 
     def update_power_output(delta_time, demand)
       pressure_ratio = @pressure / MAX_PRESSURE
       demand_ratio = demand.clamp(0.0, MAX_POWER) / MAX_POWER
-      pressure_capacity = MAX_POWER * PRESSURE_POWER_GAIN
+      pressure_capacity = MAX_POWER * @config[:pressure_power_gain]
       pressure_capacity *= pressure_ratio**POWER_PRESSURE_EXPONENT
       remaining_capacity = 1.0 - demand_ratio**POWER_DEMAND_EXPONENT
       target_power = pressure_capacity * remaining_capacity
       pressure_response = MIN_POWER_PRESSURE_RESPONSE
       pressure_response += (1.0 - MIN_POWER_PRESSURE_RESPONSE) * pressure_ratio**POWER_PRESSURE_EXPONENT
       @power_rate = [@power_rate, 0.0].min if @pressure.zero?
-      power_acceleration = (target_power - @power_output) * POWER_RESPONSE_RATE * pressure_response
-      power_acceleration -= @power_rate * POWER_DAMPING
+      power_acceleration = (target_power - @power_output) * @config[:power_response_rate] * pressure_response
+      power_acceleration -= @power_rate * @config[:power_damping]
       @power_rate += power_acceleration * delta_time
       @power_output += @power_rate * delta_time
       @power_output = @power_output.clamp(0.0, MAX_POWER)

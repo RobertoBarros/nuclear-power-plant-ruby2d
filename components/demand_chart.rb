@@ -2,7 +2,6 @@ require 'ruby2d'
 
 module Components
   class DemandChart
-    DAY_DURATION = 180.0
     HOURS_PER_DAY = 24.0
     MIN_DEMAND = 20.0
     MAX_DEMAND = 90.0
@@ -20,9 +19,11 @@ module Components
       63, 61, 57, 55, 62, 76, 85, 82, 70, 55, 43, 35
     ].freeze
 
-    attr_reader :current_demand, :daily_required_energy, :required_energy
+    attr_reader :current_demand, :daily_required_energy, :day_duration, :required_energy
 
-    def initialize
+    def initialize(config:)
+      @config = config
+      @day_duration = config[:day_duration]
       @elapsed_time = 0.0
       @curve = nil
       @samples = generate_samples
@@ -35,11 +36,12 @@ module Components
     end
 
     def update(delta_time)
+      sync_day_duration
       @elapsed_time += delta_time
       day_started = false
 
-      while @elapsed_time >= DAY_DURATION
-        @elapsed_time -= DAY_DURATION
+      while @elapsed_time >= @day_duration
+        @elapsed_time -= @day_duration
         @samples = generate_samples(previous_demand: @samples.last)
         calculate_required_energy
         draw_curve
@@ -51,6 +53,15 @@ module Components
     end
 
     private
+
+    def sync_day_duration
+      configured_duration = @config[:day_duration]
+      return if configured_duration == @day_duration
+
+      progress = @elapsed_time / @day_duration
+      @day_duration = configured_duration
+      @elapsed_time = progress * @day_duration
+    end
 
     def generate_samples(previous_demand: nil)
       hourly_demands = BASE_DEMAND.map do |demand|
@@ -126,7 +137,7 @@ module Components
     end
 
     def update_marker
-      day_progress = @elapsed_time / DAY_DURATION
+      day_progress = @elapsed_time / @day_duration
       sample_position = day_progress * (@samples.length - 1)
       sample_index = sample_position.floor
       next_index = [sample_index + 1, @samples.length - 1].min

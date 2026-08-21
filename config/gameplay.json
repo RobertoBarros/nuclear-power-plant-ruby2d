@@ -1,0 +1,17 @@
+{
+  "day_duration": 180.0,
+  "heating_acceleration": 5.0,
+  "max_heating_rate": 75.0,
+  "cooling_acceleration": 4.0,
+  "max_active_cooling_rate": 90.0,
+  "max_thermal_pressure": 300.0,
+  "pressure_response_rate": 3.0,
+  "pressure_damping": 3.5,
+  "max_generator_pressure_consumption": 30.0,
+  "power_response_rate": 10.0,
+  "power_damping": 6.0,
+  "pressure_power_gain": 1.3,
+  "emergency_pressure_release_rate": 120.0,
+  "radiation_per_released_bar": 0.5,
+  "max_operator_response_multiplier": 10.0
+}
