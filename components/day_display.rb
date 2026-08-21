@@ -3,8 +3,8 @@ require 'ruby2d'
 module Components
   class DayDisplay
     PANEL_X = 15
-    PANEL_WIDTH = 540
-    RIGHT_PADDING = 20
+    PANEL_WIDTH = 140
+    RIGHT_PADDING = 12
 
     attr_reader :day
 
@@ -14,8 +14,8 @@ module Components
         x: PANEL_X, y: 15, width: PANEL_WIDTH, height: 45,
         color: '#172033', stroke_color: '#334155', stroke_width: 2
       )
-      Ruby2D::Text.new('DIA ATUAL', x: 30, y: 27, size: 16, color: '#c4b5fd')
-      @value_text = Ruby2D::Text.new('', y: 24, size: 19, color: '#f8fafc')
+      Ruby2D::Text.new('DIA ATUAL', x: 27, y: 20, size: 10, color: '#c4b5fd')
+      @value_text = Ruby2D::Text.new('', y: 36, size: 13, color: '#f8fafc')
       update_display
     end
 

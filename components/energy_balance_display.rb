@@ -11,8 +11,6 @@ module Components
     TRACK_WIDTH = 245
     TRACK_HEIGHT = 9
 
-    attr_reader :produced_energy, :required_energy
-
     def initialize
       @required_energy = 0.0
       @produced_energy = 0.0
@@ -27,16 +25,10 @@ module Components
       update_display
     end
 
-    def finish_day
-      result = {
-        required: @required_energy,
-        produced: @produced_energy,
-        balance: @produced_energy - @required_energy
-      }
+    def reset
       @required_energy = 0.0
       @produced_energy = 0.0
       update_display
-      result
     end
 
     private

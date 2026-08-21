@@ -20,6 +20,7 @@ module Components
     POWER_PRESSURE_CONSUMPTION_EXPONENT = 1.25
     MAX_POWER_PRESSURE_CONSUMPTION = 15.0
     EMERGENCY_PRESSURE_RELEASE_RATE = 120.0
+    RADIATION_PER_RELEASED_BAR = 0.5
     PRESSURE_RELEASE_RECOVERY_RATE = 0.15
     PRESSURE_AVAILABILITY_EXPONENT = 0.5
     MAX_POWER = 100.0
@@ -28,7 +29,8 @@ module Components
     POWER_DEMAND_EXPONENT = 1.15
     POWER_PRESSURE_EXPONENT = 0.65
     MIN_POWER_PRESSURE_RESPONSE = 0.2
-    attr_reader :power_output, :pressure, :temperature
+    attr_reader :control_rods_withdrawn, :cooling_power, :power_output,
+                :pressure, :radiation, :temperature
 
     def initialize(temperature_gauge:, pressure_gauge:, power_gauge:)
       @temperature_gauge = temperature_gauge
@@ -42,6 +44,7 @@ module Components
       @temperature_rate = 0.0
       @pressure = MIN_PRESSURE
       @pressure_rate = 0.0
+      @radiation = 0.0
       @power_output = 0.0
       @power_rate = 0.0
       update_displays(0.0)
@@ -116,12 +119,18 @@ module Components
       pressure_acceleration -= @pressure_rate * PRESSURE_DAMPING + pressure_consumption
       @pressure_rate += pressure_acceleration * delta_time
       @pressure += @pressure_rate * delta_time
-      @pressure -= EMERGENCY_PRESSURE_RELEASE_RATE * delta_time if @emergency_pressure_release
       @pressure = @pressure.clamp(MIN_PRESSURE, MAX_PRESSURE)
+      release_pressure(delta_time) if @emergency_pressure_release
 
       at_lower_limit = @pressure == MIN_PRESSURE && @pressure_rate.negative?
       at_upper_limit = @pressure == MAX_PRESSURE && @pressure_rate.positive?
       @pressure_rate = 0.0 if at_lower_limit || at_upper_limit
+    end
+
+    def release_pressure(delta_time)
+      released_pressure = [EMERGENCY_PRESSURE_RELEASE_RATE * delta_time, @pressure].min
+      @pressure -= released_pressure
+      @radiation += released_pressure * RADIATION_PER_RELEASED_BAR
     end
 
     def update_power_output(delta_time, demand)

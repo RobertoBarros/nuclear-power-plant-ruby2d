@@ -18,11 +18,20 @@ module Components
       @knob_color = knob_color
       @knob_stroke_color = knob_stroke_color
       @value = 0.0
+      @applied_value = 0.0
       @on_change = on_change
 
       draw_panel
       draw_track
+      draw_applied_marker
       draw_knob
+    end
+
+    def applied_value=(value)
+      @applied_value = value.clamp(0.0, 1.0)
+      y = value_y(@applied_value)
+      @applied_marker.y1 = y
+      @applied_marker.y2 = y
     end
 
     private
@@ -60,6 +69,14 @@ module Components
       @knob.on(drag: :left) { |event| move_to(event.y) }
     end
 
+    def draw_applied_marker
+      y = value_y(@applied_value)
+      @applied_marker = Ruby2D::Line.new(
+        x1: @track_x - 27, y1: y, x2: @track_x + 27, y2: y,
+        z: 1, stroke_width: 4, color: '#f8fafc'
+      )
+    end
+
     def move_to(mouse_y)
       @knob.y = mouse_y.clamp(TRACK_TOP, TRACK_BOTTOM)
       @value = (TRACK_BOTTOM - @knob.y).to_f / (TRACK_BOTTOM - TRACK_TOP)
@@ -67,7 +84,11 @@ module Components
     end
 
     def knob_y
-      TRACK_BOTTOM - (@value * (TRACK_BOTTOM - TRACK_TOP))
+      value_y(@value)
+    end
+
+    def value_y(value)
+      TRACK_BOTTOM - (value * (TRACK_BOTTOM - TRACK_TOP))
     end
 
     def draw_centered_text(content, y:, size:, color:)

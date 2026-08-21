@@ -32,13 +32,15 @@ Trate cada elemento visual ou interativo do game como um componente. Coloque cad
 O fluxo causal principal é:
 
 ```text
-rods ─┐
-      ├─> velocidade da temperatura ─> temperatura ─┐
-resfriamento ┘                                       ├─> pressão ─> potência
-resfriamento ────────────────────────────────────────┘      ↑          │
-demanda ───────────────> consumo de pressão ────────────────┘          │
-demanda ─────────────────────────────> potência disponível             │
-potência ─────────────────────────────> consumo de pressão ─────────────┘
+sliders ─> operador ─> rods ─┐
+            ↑                ├─> velocidade da temperatura ─> temperatura ─┐
+radiação ───┘   resfriamento ┘                                             ├─> pressão ─> potência
+                 resfriamento ─────────────────────────────────────────────┘      ↑          │
+demanda ─────────────────────────────> consumo de pressão ────────────────────────┘          │
+demanda ───────────────────────────────────────────> potência disponível                     │
+potência ───────────────────────────────────────────> consumo de pressão ─────────────────────┘
+alívio de pressão <──────────────── pressão
+      └─> radiação
 ```
 
 Todos os valores físicos pertencem a `Components::Reactor`. Os mostradores apenas
@@ -131,6 +133,20 @@ target_power = pressure_capacity * remaining_capacity
 - O alívio não altera diretamente temperatura, demanda ou potência. Esses valores
   continuam afetando a recuperação pelas dependências descritas acima.
 
+### Radiação e operador
+
+- Cada `1 bar` efetivamente removido pela válvula acrescenta `0.5 mSv` à
+  `radiation`. A radiação não diminui, não reinicia entre dias e pode ultrapassar
+  os `100 mSv` exibidos pela escala do gauge.
+- Os sliders definem alvos. `Components::Operator` aplica somente um controle por
+  vez, na ordem recebida; arrastes repetidos atualizam o comando existente.
+- O tempo para percorrer toda a faixa de um controle é
+  `1 + 9 * clamp(radiation / 100, 0, 1)` segundos. O atraso máximo permanece em
+  `10` segundos mesmo quando a radiação ultrapassa `100 mSv`.
+- O knob mostra o alvo pedido pelo usuário e a linha branca mostra o valor físico
+  já aplicado ao `Reactor`. O alívio de pressão continua imediato e não passa
+  pela fila do operador.
+
 ### Inércia visual dos mostradores
 
 - Temperatura, pressão e potência mantêm um valor visual separado do valor físico.
@@ -163,8 +179,9 @@ O comando renderiza somente o primeiro frame, salva a captura em
 `/tmp/nuclear-power-plant-visual-test.png`, fecha o jogo automaticamente e imprime
 esse caminho. Abra a imagem com a ferramenta de visualização de imagens e confira:
 
-- os painéis `DIA ATUAL`, `BARRAS DE CONTROLE`, `RESFRIAMENTO`, `TEMPERATURA`, `PRESSÃO`, `POTÊNCIA`, `CONSUMO AO LONGO DO DIA` e `HISTÓRICO DE SALDO DIÁRIO` aparecem inteiros, sem recortes ou sobreposições;
+- os painéis `DIA ATUAL`, `ALEX`, `RADIAÇÃO`, `BARRAS DE CONTROLE`, `RESFRIAMENTO`, `TEMPERATURA`, `PRESSÃO`, `POTÊNCIA` e `CONSUMO AO LONGO DO DIA` aparecem inteiros, sem recortes ou sobreposições;
 - o placar começa em `DIA 1`, os sliders começam embaixo, com as barras inseridas e o resfriamento desligado, os medidores marcam `20 °C`, `0 bar` e `0 MW`, e as barras de energia começam zeradas;
+- Alex começa `PRONTO`, com resposta `1.0x`, e a radiação começa em `0 mSv`;
 - os botões `SEGURE: ALÍVIO DE PRESSÃO` e `Sair`, textos, contornos e cores estão legíveis e alinhados.
 
 O teste deve terminar em cerca de um segundo. Ele valida apenas o estado visual
