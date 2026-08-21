@@ -3,9 +3,9 @@ require_relative 'inertial_value'
 
 module Components
   class Gauge
-    CENTER_X = 420
+    CENTER_X = 385
     CENTER_Y = 275
-    RADIUS = 120
+    RADIUS = 88
     MIN_ANGLE = 150
     MAX_ANGLE = 390
     MAX_TEMPERATURE = 1_000.0
@@ -33,18 +33,19 @@ module Components
       value = temperature / MAX_TEMPERATURE
       angle = degrees_to_radians(MIN_ANGLE + (MAX_ANGLE - MIN_ANGLE) * value)
 
-      @pointer.x2 = CENTER_X + Math.cos(angle) * 82
-      @pointer.y2 = CENTER_Y + Math.sin(angle) * 82
+      @pointer.x2 = CENTER_X + Math.cos(angle) * 60
+      @pointer.y2 = CENTER_Y + Math.sin(angle) * 60
       @value_text.content = "#{temperature.round} °C"
       @value_text.x = CENTER_X - (@value_text.width / 2.0)
     end
 
     def draw_panel
       Ruby2D::Rectangle.new(
-        x: 285, y: 75, width: 270, height: 360,
+        x: 285, y: 75, width: 200, height: 360,
         color: '#172033', stroke_color: '#334155', stroke_width: 2
       )
-      Ruby2D::Text.new('TEMPERATURA', x: 346, y: 92, size: 22, color: '#e2e8f0')
+      title = Ruby2D::Text.new('TEMPERATURA', y: 92, size: 17, color: '#e2e8f0')
+      title.x = CENTER_X - (title.width / 2.0)
     end
 
     def draw_dial
@@ -57,21 +58,21 @@ module Components
     def draw_ticks
       11.times do |index|
         angle = degrees_to_radians(MIN_ANGLE + index * 24)
-        inner_radius = index.even? ? 94 : 100
+        inner_radius = index.even? ? 68 : 73
 
         Ruby2D::Line.new(
           x1: CENTER_X + Math.cos(angle) * inner_radius,
           y1: CENTER_Y + Math.sin(angle) * inner_radius,
-          x2: CENTER_X + Math.cos(angle) * 108,
-          y2: CENTER_Y + Math.sin(angle) * 108,
+          x2: CENTER_X + Math.cos(angle) * 80,
+          y2: CENTER_Y + Math.sin(angle) * 80,
           stroke_width: index.even? ? 3 : 2,
           color: index < 7 ? '#38bdf8' : '#fb7185'
         )
       end
 
-      Ruby2D::Text.new('0', x: 324, y: 335, size: 16, color: '#94a3b8')
-      Ruby2D::Text.new('500', x: 403, y: 170, size: 16, color: '#94a3b8')
-      Ruby2D::Text.new('1000', x: 487, y: 335, size: 16, color: '#94a3b8')
+      Ruby2D::Text.new('0', x: 315, y: 330, size: 13, color: '#94a3b8')
+      Ruby2D::Text.new('500', x: 373, y: 198, size: 13, color: '#94a3b8')
+      Ruby2D::Text.new('1000', x: 433, y: 330, size: 13, color: '#94a3b8')
     end
 
     def draw_pointer
@@ -81,11 +82,11 @@ module Components
         z: 2, stroke_width: 5, color: '#f8fafc'
       )
       Ruby2D::Circle.new(
-        x: CENTER_X, y: CENTER_Y, z: 3, radius: 10,
+        x: CENTER_X, y: CENTER_Y, z: 3, radius: 8,
         color: '#f59e0b', stroke_color: '#fef3c7', stroke_width: 2
       )
       @value_text = Ruby2D::Text.new(
-        '', x: CENTER_X - 22, y: 365, size: 22, color: '#e2e8f0'
+        '', x: CENTER_X - 22, y: 365, size: 20, color: '#e2e8f0'
       )
     end
 

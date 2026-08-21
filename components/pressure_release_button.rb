@@ -6,9 +6,9 @@ module Components
       @active = false
 
       super(
-        x: 590,
+        x: 510,
         y: 400,
-        width: 230,
+        width: 170,
         height: 28,
         label: 'SEGURE: ALÍVIO DE PRESSÃO',
         color: '#b91c1c',
@@ -16,7 +16,7 @@ module Components
         pressed_color: '#7f1d1d',
         stroke_color: '#fecaca',
         stroke_width: 1,
-        label_size: 11
+        label_size: 9
       )
 
       on(mouse_down: :left) { @active = true }

@@ -108,11 +108,13 @@ pressure_consumption = (
 O mostrador representa a potência restante/disponível sob a carga atual:
 
 ```text
-pressure_capacity = 100 * pressure_ratio^0.65
+pressure_capacity = 130 * pressure_ratio^0.65
 remaining_capacity = 1 - demand_ratio^1.15
 target_power = pressure_capacity * remaining_capacity
 ```
 
+- A pressão produz `30%` mais capacidade elétrica antes da aplicação da demanda.
+  A potência física continua limitada a `100 MW`.
 - Sem pressão, a potência-alvo é zero e a potência não pode continuar subindo.
 - Com pressão constante, aumentar a demanda reduz a potência disponível; reduzir
   a demanda permite sua recuperação.
@@ -151,10 +153,13 @@ target_power = pressure_capacity * remaining_capacity
 
 ### Inércia visual dos mostradores
 
-- Temperatura, pressão e potência mantêm um valor visual separado do valor físico.
-  `InertialValue` aplica aceleração e amortecimento ao ponteiro e ao texto.
-- Temperatura e potência usam resposta `24` e amortecimento `10`. Pressão usa
-  resposta `60` e amortecimento `16`, portanto seu mostrador reage mais rápido.
+- Temperatura, pressão, potência e radiação mantêm um valor visual separado do
+  valor físico. `InertialValue` aplica aceleração e amortecimento ao ponteiro.
+- Temperatura, potência e radiação usam resposta `24` e amortecimento `10`.
+  Pressão usa resposta `60` e amortecimento `16`, portanto seu mostrador reage
+  mais rápido.
+- O ponteiro de radiação satura em `100 mSv`, mas o texto continua exibindo o
+  valor físico acumulado quando ele ultrapassa o fim da escala.
 - Não remova essa camada ao ajustar a física: `Reactor` define o valor-alvo real e
   cada mostrador chama `update(delta_time)` para animar a aproximação.
 

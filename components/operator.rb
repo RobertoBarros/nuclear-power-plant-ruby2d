@@ -4,7 +4,7 @@ module Components
   class Operator
     PANEL_X = 165
     PANEL_Y = 15
-    PANEL_WIDTH = 250
+    PANEL_WIDTH = 390
     PANEL_HEIGHT = 45
     MAX_RADIATION_EFFECT = 100.0
     MAX_RESPONSE_MULTIPLIER = 10.0

@@ -62,6 +62,7 @@ update do |dt|
   rods_slider.applied_value = reactor.control_rods_withdrawn
   cooling_slider.applied_value = reactor.cooling_power
   radiation_gauge.radiation = reactor.radiation
+  radiation_gauge.update(dt)
   energy_balance_display.update(
     required_energy: demand_chart.required_energy,
     production: reactor.power_output,

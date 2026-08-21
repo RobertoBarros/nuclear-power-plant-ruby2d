@@ -28,6 +28,7 @@ module Components
     POWER_DAMPING = 6.0
     POWER_DEMAND_EXPONENT = 1.15
     POWER_PRESSURE_EXPONENT = 0.65
+    PRESSURE_POWER_GAIN = 1.3
     MIN_POWER_PRESSURE_RESPONSE = 0.2
     attr_reader :control_rods_withdrawn, :cooling_power, :power_output,
                 :pressure, :radiation, :temperature
@@ -136,7 +137,8 @@ module Components
     def update_power_output(delta_time, demand)
       pressure_ratio = @pressure / MAX_PRESSURE
       demand_ratio = demand.clamp(0.0, MAX_POWER) / MAX_POWER
-      pressure_capacity = MAX_POWER * pressure_ratio**POWER_PRESSURE_EXPONENT
+      pressure_capacity = MAX_POWER * PRESSURE_POWER_GAIN
+      pressure_capacity *= pressure_ratio**POWER_PRESSURE_EXPONENT
       remaining_capacity = 1.0 - demand_ratio**POWER_DEMAND_EXPONENT
       target_power = pressure_capacity * remaining_capacity
       pressure_response = MIN_POWER_PRESSURE_RESPONSE
